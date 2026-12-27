@@ -32,8 +32,8 @@ import moment from 'moment';
 
 export interface InvoiceFormModelInterface {
   id: number;
-  personSupplierId: string;
-  personRecipientId: string;
+  personSupplierId: number;
+  personRecipientId: number;
   invoiceNumber: string;
   invoiceDescription: string;
   supplierFullName: string;
@@ -74,9 +74,9 @@ export class ItemCatalogModel {
 }
 
 
-export interface DropdownDataType {
+export interface DropdownDataType<T = string> {
   label: string;
-  value: string;
+  value: T;
 }
 
 export class InvoiceFormModel implements InvoiceFormModelInterface {
@@ -88,8 +88,8 @@ export class InvoiceFormModel implements InvoiceFormModelInterface {
   supplierFullName: string;
   recipientFullName: string;
   invoiceDescription = 'N/A';
-  personRecipientId: string;
-  personSupplierId: string;
+  personRecipientId: number;
+  personSupplierId: number;
   rateType: string;
   totalSumNetto: number;
   totalSumBrutto: number;
