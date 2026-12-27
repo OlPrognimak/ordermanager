@@ -154,13 +154,13 @@ export class PersonFormComponent implements OnInit, OnDestroy {
   savePerson(returnCallBack: boolean): void {
 
     this.httpService.putObjectToServer('PUT', this.personFormModel, 'Person',
-      'person', (callback) => {
-        if (callback) {
+      'person', (createdId: number) => {
+        if (createdId) {
           if (returnCallBack) {
             if (this.createPersonType === 'creator') {
-              this.flowInvoiceModel.personSupplierId = '' + callback.toString()
+              this.flowInvoiceModel.personSupplierId = createdId
             } else if (this.createPersonType === 'recipient') {
-              this.flowInvoiceModel.personRecipientId = '' + callback.toString()
+              this.flowInvoiceModel.personRecipientId = createdId
             }
             this.store.dispatch({type: InvoiceActions.setInvoiceCreatorAction.type, data: this.flowInvoiceModel})
             this.router.navigate(["/workflow-create-invoice"], {queryParams: {createPerson: this.createPersonType}})

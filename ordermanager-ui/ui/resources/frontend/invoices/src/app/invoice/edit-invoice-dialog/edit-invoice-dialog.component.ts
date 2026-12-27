@@ -72,11 +72,11 @@ export class EditInvoiceDialogComponent implements OnInit, AfterViewInit {
   editInvoiceFG: InvoiceFormGroup
   visible: boolean;
   /** Model invoice supplier for dropdown component */
-  personInvoiceSupplier = input<DropdownDataType[]>([]);
+  personInvoiceSupplier = input<DropdownDataType<number>[]>([]);
   /** Model invoice recipient for dropdown component */
-  personInvoiceRecipient = input<DropdownDataType[]>([]);
-  personInvoiceSupplierRows: DropdownDataType[] = [];
-  personInvoiceRecipientRows: DropdownDataType[] = [];
+  personInvoiceRecipient = input<DropdownDataType<number>[]>([]);
+  personInvoiceSupplierRows: DropdownDataType<number>[] = [];
+  personInvoiceRecipientRows: DropdownDataType<number>[] = [];
   @Output() editObjectChangedChanged: EventEmitter<InvoiceFormModel> = new EventEmitter<InvoiceFormModel>();
 
   invoiceReactiveDlgFormData: InvoiceFormModel;
@@ -109,8 +109,8 @@ export class EditInvoiceDialogComponent implements OnInit, AfterViewInit {
       invoiceItems: this.formBuilder.nonNullable.control([]),
       supplierFullName: this.formBuilder.nonNullable.control(''),
       recipientFullName: this.formBuilder.nonNullable.control('', [Validators.required]),
-      personRecipientId: this.formBuilder.nonNullable.control(null, [Validators.required]),
-      personSupplierId: this.formBuilder.nonNullable.control(null, [Validators.required]),
+      personRecipientId: this.formBuilder.control<number | null>(null, [Validators.required]),
+      personSupplierId: this.formBuilder.control<number | null>(null, [Validators.required]),
       rateType: this.formBuilder.nonNullable.control(null, [Validators.required]),
       totalSumNetto: this.formBuilder.nonNullable.control(0),
       totalSumBrutto: this.formBuilder.nonNullable.control(0)
@@ -147,11 +147,9 @@ export class EditInvoiceDialogComponent implements OnInit, AfterViewInit {
    * Loads initial person data from the server.
    */
   loadFormData() {
-    this.httpService.loadDropdownData('person/personsdropdown', callback => {
-      if (callback != null) {
-        this.personInvoiceRecipientRows = callback;
-        this.personInvoiceSupplierRows = callback;
-      }
+    this.httpService.loadPersonDropdownData(people => {
+      this.personInvoiceRecipientRows = people;
+      this.personInvoiceSupplierRows = people;
     })
   }
 
@@ -167,9 +165,6 @@ export class EditInvoiceDialogComponent implements OnInit, AfterViewInit {
 
     this.invoiceReactiveDlgFormData.invoiceItems = this.cloneInvoiceItems(invoice.invoiceItems)
     this.editInvoiceFG.setValue(this.invoiceReactiveDlgFormData)
-    //FIXME need to fix Issue.  see Issue #16 in  Github project ordermanager
-    this.getControl('personRecipientId').setValue('' + this.invoiceReactiveDlgFormData.personRecipientId)
-    this.getControl('personSupplierId').setValue('' + this.invoiceReactiveDlgFormData.personSupplierId)
     this.getControl('creationDate').setValue(new Date(this.invoiceReactiveDlgFormData.creationDate))
     this.getControl('invoiceDate').setValue(new Date(this.invoiceReactiveDlgFormData.invoiceDate))
     this.getControl('invoiceDate').setValue(new Date(this.invoiceReactiveDlgFormData.invoiceDate))
@@ -201,12 +196,8 @@ export class EditInvoiceDialogComponent implements OnInit, AfterViewInit {
       this.originalInvoice.totalSumNetto = this.itemsTableComponent().calculatorService.totalNettoSum()
       this.originalInvoice.totalSumBrutto =  this.itemsTableComponent().calculatorService.totalBruttoSum()
 
-      const supplier =
-        this.personInvoiceSupplierRows.filter((p, idx) =>
-          p.value === this.originalInvoice.personSupplierId)?.at(0)
-      const recipient =
-        this.personInvoiceSupplierRows.filter((p, idx) =>
-          p.value === this.originalInvoice.personRecipientId)?.at(0)
+      const supplier = this.personInvoiceSupplierRows.find(p => p.value === this.originalInvoice.personSupplierId)
+      const recipient = this.personInvoiceRecipientRows.find(p => p.value === this.originalInvoice.personRecipientId)
       //
       this.originalInvoice.supplierFullName = supplier?.label!
       this.originalInvoice.recipientFullName = recipient?.label!

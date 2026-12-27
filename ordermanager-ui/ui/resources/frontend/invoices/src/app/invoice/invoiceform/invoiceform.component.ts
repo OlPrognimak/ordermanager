@@ -101,9 +101,9 @@ export class InvoiceFormComponent implements OnInit, AfterViewInit {
   /** The invoice data model */
   invoiceFormData: InvoiceFormModelInterface = new InvoiceFormModel()
   /** Model invoice supplier for dropdown component */
-  personInvoiceSupplier: DropdownDataType[] = [];
+  personInvoiceSupplier: DropdownDataType<number>[] = [];
   /** Model invoice recipient for dropdown component */
-  personInvoiceRecipient: DropdownDataType[] = [];
+  personInvoiceRecipient: DropdownDataType<number>[] = [];
   itemsTableComponent = viewChild.required<InvoiceItemsTableComponent>("itemsTableRef");
   protected readonly invoiceRate = invoiceRate;
   protected readonly isAuthenticated = isAuthenticated;
@@ -154,11 +154,9 @@ export class InvoiceFormComponent implements OnInit, AfterViewInit {
    * Initialisation of the class
    */
   loadFormData() {
-    this.httpService.loadDropdownData('person/personsdropdown', callback => {
-      if (callback != null) {
-        this.personInvoiceRecipient = callback;
-        this.personInvoiceSupplier = callback;
-      }
+    this.httpService.loadPersonDropdownData(people => {
+      this.personInvoiceRecipient = people;
+      this.personInvoiceSupplier = people;
     })
   }
 

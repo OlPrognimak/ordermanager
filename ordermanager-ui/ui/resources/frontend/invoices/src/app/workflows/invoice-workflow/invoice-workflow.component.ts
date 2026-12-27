@@ -57,8 +57,8 @@ export class InvoiceWorkflowComponent implements OnInit, OnDestroy {
   invoice: InvoiceFormModelInterface = new InvoiceFormModel();
   workflowInvoiceItems: InvoiceItemModel[] = [];
   catalogInvoiceItems: DropdownDataType[] = [];
-  personInvoiceSupplier: DropdownDataType[] = [];
-  personInvoiceRecipient: DropdownDataType[] = [];
+  personInvoiceSupplier: DropdownDataType<number>[] = [];
+  personInvoiceRecipient: DropdownDataType<number>[] = [];
   isSaving = false;
 
   protected readonly invoiceRate = invoiceRate;
@@ -184,11 +184,9 @@ export class InvoiceWorkflowComponent implements OnInit, OnDestroy {
   }
 
   loadPersons(): void {
-    this.httpService.loadDropdownData('person/personsdropdown', callback => {
-      if (callback !== null) {
-        this.personInvoiceRecipient = callback;
-        this.personInvoiceSupplier = callback;
-      }
+    this.httpService.loadPersonDropdownData(people => {
+      this.personInvoiceRecipient = people;
+      this.personInvoiceSupplier = people;
     });
   }
 
@@ -205,8 +203,8 @@ export class InvoiceWorkflowComponent implements OnInit, OnDestroy {
     this.invoice.invoiceItems = this.workflowInvoiceItems;
   }
 
-  personLabel(personId: string): string {
-    return this.personInvoiceSupplier.find(person => String(person.value) === String(personId))?.label
+  personLabel(personId: number): string {
+    return this.personInvoiceSupplier.find(person => person.value === personId)?.label
       ?? this.translocoService.translate('workflow.invoice.review.not_selected');
   }
 

@@ -56,6 +56,18 @@ export class CommonServicesAppHttpService<T> implements OnDestroy {
     )
   };
 
+  loadPersonDropdownData(callback: (people: DropdownDataType<number>[]) => void): void {
+    this.loadDropdownData('person/personsdropdown', (people: DropdownDataType<string | number>[]) => {
+      // The dropdown endpoint sends strings, but invoice person IDs are numbers.
+      if (people != null) {
+        callback(people
+          .filter(person => /^\d+$/.test(String(person.value)))
+          .map(person => ({...person, value: Number(person.value)}))
+          .filter(person => Number.isSafeInteger(person.value)));
+      }
+    });
+  }
+
   loadDropdownData = (url: string, callback) => {
     const headers = new HttpHeaders({
       'Content-Type': 'application/json',

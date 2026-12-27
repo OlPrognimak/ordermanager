@@ -103,6 +103,18 @@ describe('CommonServicesAppHttpService', () => {
 
     expect(callback).toHaveBeenCalledWith([{label: 'Acme', value: 1}]);
   });
+
+  it('maps person options to numeric IDs without selecting a blank or rounded ID', () => {
+    const callback = vi.fn();
+    service.loadPersonDropdownData(callback);
+
+    httpTestingController.expectOne('http://backend/person/personsdropdown').flush([
+      {label: 'Acme', value: '42'}, {label: 'Client', value: 7},
+      {label: 'Empty', value: ''}, {label: 'Too large', value: '9007199254740993'}
+    ]);
+
+    expect(callback).toHaveBeenCalledWith([{label: 'Acme', value: 42}, {label: 'Client', value: 7}]);
+  });
 });
 
 describe('MessagesPrinter', () => {
